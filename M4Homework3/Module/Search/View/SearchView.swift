@@ -1,0 +1,119 @@
+//
+//  SearchView.swift
+//  M4Homework3
+//
+//  Created by Oleg Konstantinov on 15.02.2026.
+//
+
+
+import UIKit
+
+protocol SearchViewProtocol: AnyObject {
+    var search: String { get }
+    func updateTable()
+}
+
+protocol SearchViewDelegate: AnyObject {
+    func searchCity(_ string: String)
+}
+
+class SearchView: UIViewController, SearchViewProtocol {
+    var search: String = ""
+    var presenter: SearchViewPresenterProtocol!
+    weak var delegate: SearchViewDelegate?
+    
+    private lazy var searchTextField: UITextField = {
+        let spacer = UIView(frame: CGRect(x: 0, y: 0, width: 15, height: 0))
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.delegate = self
+        $0.placeholder = "Поиск..."
+        $0.layer.cornerRadius = 20
+        $0.layer.borderWidth = 1
+        $0.layer.borderColor = CGColor(red: 145/255, green: 145/255, blue: 145/255, alpha: 1)
+        $0.leftView = spacer
+        $0.leftViewMode = .always
+        $0.rightView = spacer
+        $0.rightViewMode = .always
+        $0.autocorrectionType = .no
+        return $0
+    }(UITextField())
+    
+    private lazy var tableView: UITableView = {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+        $0.dataSource = self
+        $0.delegate = self
+        return $0
+    }(UITableView())
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        view.addSubview(searchTextField)
+        view.addSubview(tableView)
+        
+        searchTextField.addTarget(self, action: #selector(getCities), for: .allEditingEvents)
+        setupConstraints()
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        searchTextField.becomeFirstResponder()
+    }
+    
+    func updateTable() {
+        self.tableView.reloadData()
+    }
+}
+
+extension SearchView: UITextFieldDelegate {
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        textField.resignFirstResponder()
+        return true
+    }
+    
+    @objc
+    func getCities() {
+        guard let text = self.searchTextField.text else { return }
+        self.presenter.search(from: text)
+    }
+}
+
+extension SearchView: UITableViewDataSource {
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        presenter.cities.count
+    }
+    
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath)
+        var config  = cell.defaultContentConfiguration()
+        config.text = presenter.cities[indexPath.row].cityAndCountry
+        config.textProperties.font = .systemFont(ofSize: 14, weight: .light)
+        cell.contentConfiguration = config
+        return cell
+    }
+}
+
+extension SearchView: UITableViewDelegate {
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        searchTextField.resignFirstResponder()
+        delegate?.searchCity(presenter.cities[indexPath.row].name)
+        dismiss(animated: true)
+    }
+}
+
+extension SearchView {
+    private func setupConstraints() {
+        NSLayoutConstraint.activate([
+            searchTextField.topAnchor.constraint(equalTo: view.topAnchor, constant: 20),
+            searchTextField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            searchTextField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            searchTextField.bottomAnchor.constraint(equalTo: tableView.topAnchor, constant: -5),
+            
+            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 10),
+            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -10),
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            searchTextField.heightAnchor.constraint(equalToConstant: 44)
+        ])
+    }
+}
