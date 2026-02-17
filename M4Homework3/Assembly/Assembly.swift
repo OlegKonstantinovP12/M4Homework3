@@ -10,16 +10,17 @@ import UIKit
 class Assembly {
     static func createMainView() -> UIViewController {
         let mainVC = MainPage()
-        let presenter = MainViewPresenter(view: mainVC, network: NetworkManager())
+        let presenter = MainPagePresenter(view: mainVC, network: NetworkManager())
         mainVC.presenter = presenter
         
         return mainVC
     }
-    static func createSearchView() -> UIViewController {
-        let searchVC = SearchView()
-        let presenter = SearchViewPresenter(view: searchVC, network: NetworkManager())
-        searchVC.presenter = presenter
+    
+    static func createDetailsView(item: Current?, data: Data?) -> UIViewController {
+        let detailsVC = DetailsView()
+        let presenter = DetailsViewPresenter(item: item, image: data, view: detailsVC)
+        detailsVC.presenter = presenter
         
-        return searchVC
+        return detailsVC
     }
 }

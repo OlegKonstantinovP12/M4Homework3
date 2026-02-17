@@ -22,7 +22,6 @@ final class NetworkManager: NetworkManagerProtocol {
             return
         }
         
-        
         let request = URLRequest(url: url)
         URLSession.shared.dataTask(with: request) { data, _, error in
             guard error == nil else {

@@ -10,5 +10,4 @@ import Foundation
 enum Pages: String {
     case current
     case search
-//    case forecast
 }
